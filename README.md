@@ -80,6 +80,18 @@ Other built-in tools, such as computer use or image generation, are not implemen
 
 The UI allows you to configure a public MCP server to use with the Responses API. If you want to use an MCP server that requires authentication, feel free to update `lib/tools/tools.ts` to add your own logic. You can use the Google connector integration as an example of how to use access tokens.
 
+### Pierre Finance integration
+
+To enable Pierre Finance through its remote MCP server, set the server-side environment variable on your deployment:
+
+```bash
+PIERRE_API_KEY=<your-pierre-api-key>
+```
+
+The app connects to `https://pierre.finance/mcp` from the server and sends the key as a Bearer authorization header. The key is never stored in browser local storage or committed to this repository. Keep MCP approval enabled for Pierre actions; review each requested operation before approving it.
+
+For local development, add the variable to `.env.local`. For a hosted deployment, add it in the hosting provider's environment-variable settings, then redeploy.
+
 ### Custom functions
 
 This demo app comes with example functions, `get_weather` and `get_joke`. You can add your own functions to the `config/functions.ts` file.
