@@ -27,7 +27,7 @@ export async function POST(request: Request) {
               event: event.type,
               data: event,
             });
-            controller.enqueue(`data: ${data}\\n\\n`);
+            controller.enqueue(`data: ${data}\n\n`);
           }
           controller.close();
         } catch (error) {
