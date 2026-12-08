@@ -76,9 +76,36 @@ We have several out-of-the-box tools available to use with the Responses API. Th
 
 Other built-in tools, such as computer use or image generation, are not implemented in this demo app.
 
-### MCP servers
+### Pierre Finance MCP integration
 
-The UI allows you to configure a public MCP server to use with the Responses API. If you want to use an MCP server that requires authentication, feel free to update `lib/tools/tools.ts` to add your own logic. You can use the Google connector integration as an example of how to use access tokens.
+To connect your Pierre Finance account, set `PIERRE_API_KEY` as a server-side environment variable in your local `.env.local` file or your hosting provider's secret settings. Do not put the key in browser code, Zustand/local storage, screenshots, or Git commits.
+
+The app adds Pierre's MCP endpoint (`https://pierre.finance/mcp`) to the Responses API tools when `PIERRE_API_KEY` is present. The key is sent as an Authorization bearer header from the server. Pierre tool calls require approval by default, including operations that can change account settings or create spending limits/reminders.
+
+The Pierre MCP requires an active Pierre subscription. It can read accounts, balances, transactions, installments, card bills, and can request a manual data refresh. It does not perform Pix, payments, or transfers. See the [Pierre MCP documentation](https://docs.pierre.finance/api-reference/mcp/introduction) for the complete tool list.
+
+Example server environment:
+
+```bash
+OPENAI_API_KEY=<your-openai-api-key>
+PIERRE_API_KEY=<your-pierre-api-key>
+```
+
+### Other MCP servers
+
+The UI allows you to configure additional public MCP servers to use with the Responses API. For servers that require authentication, add server-side authentication logic in `lib/tools/tools.ts`.
+
+### Pierre Finance integration
+
+To enable Pierre Finance through its remote MCP server, set the server-side environment variable on your deployment:
+
+```bash
+PIERRE_API_KEY=<your-pierre-api-key>
+```
+
+The app connects to `https://pierre.finance/mcp` from the server and sends the key as a Bearer authorization header. The key is never stored in browser local storage or committed to this repository. Keep MCP approval enabled for Pierre actions; review each requested operation before approving it.
+
+For local development, add the variable to `.env.local`. For a hosted deployment, add it in the hosting provider's environment-variable settings, then redeploy.
 
 ### Custom functions
 

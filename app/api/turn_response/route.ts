@@ -7,11 +7,6 @@ export async function POST(request: Request) {
     const { messages, toolsState } = await request.json();
 
     const tools = await getTools(toolsState);
-
-    console.log("Tools:", tools);
-
-    console.log("Received messages:", messages);
-
     const openai = new OpenAI();
 
     const events = await openai.responses.create({
@@ -28,23 +23,21 @@ export async function POST(request: Request) {
       async start(controller) {
         try {
           for await (const event of events) {
-            // Sending all events to the client
             const data = JSON.stringify({
               event: event.type,
               data: event,
             });
             controller.enqueue(`data: ${data}\n\n`);
           }
-          // End of stream
           controller.close();
         } catch (error) {
-          console.error("Error in streaming loop:", error);
+          // Do not log request contents or tool configuration: they may contain secrets.
+          console.error("Error in streaming loop:", error instanceof Error ? error.message : "Unknown error");
           controller.error(error);
         }
       },
     });
 
-    // Return the ReadableStream as SSE
     return new Response(stream, {
       headers: {
         "Content-Type": "text/event-stream",
@@ -52,7 +45,8 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    console.error("Error in POST handler:", error);
+    // Avoid logging request bodies, prompts, or tool credentials.
+    console.error("Error in POST handler:", error instanceof Error ? error.message : "Unknown error");
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Unknown error",

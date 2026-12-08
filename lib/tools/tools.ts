@@ -69,6 +69,24 @@ export const getTools = async (toolsState: ToolsState) => {
     );
   }
 
+  // Pierre credentials are server-only. Never accept this secret from client state.
+  const pierreApiKey = process.env.PIERRE_API_KEY;
+  if (pierreApiKey) {
+    tools.push({
+      type: "mcp",
+      server_label: "pierre_finance",
+      server_description:
+        "Consulta os dados financeiros pessoais do usuário no Pierre. Priorize consultas e análises; qualquer alteração deve exigir aprovação explícita.",
+      server_url: "https://pierre.finance/mcp",
+      headers: {
+        Authorization: `Bearer ${pierreApiKey}`,
+      },
+      // Keep approval enabled because the Pierre MCP may expose tools that change settings or create reminders/limits.
+      require_approval: "always",
+    });
+  }
+
+  // Keep support for other MCP servers configured in the UI.
   if (mcpEnabled && mcpConfig.server_url && mcpConfig.server_label) {
     const mcpTool: any = {
       type: "mcp",
